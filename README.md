@@ -1,0 +1,104 @@
+# Gaurya Farm Dashboard
+
+A small, self-hosted Flask app that turns the Gaurya Farm "Digital Dairy
+Record" Excel workbook into a login-protected web dashboard: milk
+production, sales, herd composition, vendor dues, feed inventory, and
+disease/treatment logs.
+
+Upload the workbook once — it's parsed and cached on disk (`cache/data.json`),
+so the dashboard keeps showing that data on every future visit until you
+upload a newer file.
+
+## Features
+
+- **Login-protected** — nothing is visible until you sign in.
+- **Upload & cache** — drop in the `.xlsx` file; it's parsed server-side
+  and the result is cached, so page loads don't require re-parsing.
+- **Full analysis dashboard** (`templates/index.html` + Chart.js):
+  - Daily milk production (morning / evening / total)
+  - Milk sold vs. self-use
+  - Buttermilk & ghee production trends
+  - Herd breed mix & pregnancy status
+  - Cow / calf disease frequency
+  - Outstanding vendor dues (top vendors table)
+  - Feed inventory with low-stock flags
+- **Defensive parser** (`parser.py`) — the source workbook is a set of
+  Google-Form-style response sheets with inconsistent types (numbers
+  stored as text, stray header rows, free text). Every extractor
+  coerces safely and skips bad rows instead of crashing.
+
+## Project layout
+
+```
+gaurya-farm-dashboard/
+├── app.py                 # Flask app: login, upload, cache, API
+├── parser.py               # Excel → JSON extraction logic
+├── requirements.txt
+├── .env.example             # copy to .env and fill in real credentials
+├── templates/
+│   ├── login.html
+│   └── index.html           # dashboard shell (fetches /api/data)
+├── static/
+│   ├── css/style.css
+│   └── js/dashboard.js       # renders KPIs + Chart.js charts
+├── uploads/                 # raw uploaded workbooks (gitignored)
+└── cache/                   # data.json cache (gitignored)
+```
+
+## Run locally
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env
+# edit .env: set FARM_USERNAME, FARM_PASSWORD, FLASK_SECRET_KEY
+export $(grep -v '^#' .env | xargs)   # or use python-dotenv / your OS's env vars
+
+python3 app.py
+```
+
+Open **http://localhost:5000**, sign in, and click **Upload workbook** to
+load your `.xlsx` file. Default demo login (only active if you don't set
+env vars) is `admin` / `gaurya2026` — change this before putting the app
+anywhere reachable by others.
+
+## Deploying
+
+The app is a standard Flask app, so it runs on any host that can run
+Python (Render, Railway, Fly.io, a VPS, etc.). For production, run it
+behind `gunicorn` instead of the Flask dev server:
+
+```bash
+gunicorn -w 2 -b 0.0.0.0:5000 app:app
+```
+
+Make sure `FARM_USERNAME`, `FARM_PASSWORD` (or `FARM_PASSWORD_HASH`) and
+`FLASK_SECRET_KEY` are set as real environment variables/secrets on
+whatever platform you deploy to — don't ship the `.env` file itself.
+
+## Pushing to GitHub
+
+```bash
+git init
+git add .
+git commit -m "Initial commit: Gaurya Farm dashboard"
+git branch -M main
+git remote add origin https://github.com/<your-username>/<your-repo>.git
+git push -u origin main
+```
+
+`uploads/` and `cache/` are gitignored on purpose — farm records
+(vendor names, dues, cattle IDs) shouldn't end up in a public repo's
+history. Each environment builds its own cache the first time someone
+uploads the workbook.
+
+## Notes on the data
+
+The workbook has 20+ sheets; the parser currently reads:
+Daily Milk Summary, Sale Milk, Master Data, Feed Inventory, Payment Due
+Report, Due Collection Report, Buttermilk Sales Summary Report, Daily
+Production Report - Ghee, Cow/Calf Diseases & Treatment, and Pregnancy
+Record. Extend `parser.py` if you want other sheets (e.g. vaccination
+or deworming schedules) reflected on the dashboard too.

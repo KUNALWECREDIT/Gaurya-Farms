@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaurya Farm &middot; Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-stamp" aria-hidden="true"><span>GF</span></div>
+      <div>
+        <p class="brand-eyebrow">Digital Dairy Ledger</p>
+        <h1>Gaurya Farm</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="topbar-user">Signed in as <strong>{{ username }}</strong></span>
+      <button id="openUpload" class="btn btn-ghost">Upload workbook</button>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline">Sign out</a>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="page-flash">
+        {% for m in messages %}<p>{{ m }}</p>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Upload panel (hidden by default) -->
+  <div id="uploadPanel" class="upload-panel hidden">
+    <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="upload-form">
+      <div>
+        <p class="upload-title">Load the latest register</p>
+        <p class="upload-sub">Upload the farm's .xlsx workbook. It's parsed once and cached &mdash; the dashboard keeps showing this data until you upload again.</p>
+      </div>
+      <div class="upload-controls">
+        <input type="file" name="workbook" accept=".xlsx,.xlsm" required>
+        <button type="submit" class="btn btn-primary">Process &amp; save</button>
+        <button type="button" id="closeUpload" class="btn btn-ghost">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <main id="mainContent" class="dash-main">
+    {% if not has_data %}
+    <div class="empty-state">
+      <div class="empty-stamp">NO DATA YET</div>
+      <h2>Upload the farm register to begin</h2>
+      <p>Once you upload the Digital Dairy Record workbook, this page fills in with milk production, sales, herd, dues and feed analysis &mdash; and remembers it next time you open the dashboard.</p>
+      <button class="btn btn-primary" onclick="document.getElementById('openUpload').click()">Upload workbook</button>
+    </div>
+    {% else %}
+    <div id="dataRoot"></div>
+    {% endif %}
+  </main>
+
+  <footer class="dash-footer">
+    <span id="lastUpdated"></span>
+    <span>Gaurya Farm &middot; internal use only</span>
+  </footer>
+
+  <script id="hasDataFlag" type="application/json">{{ has_data|tojson }}</script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

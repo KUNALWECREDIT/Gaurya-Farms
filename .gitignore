@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Uploaded workbooks & cached parsed data — private farm data, don't commit
+uploads/*
+!uploads/.gitkeep
+cache/*
+!cache/.gitkeep
+
+# Env / secrets
+.env
+.flaskenv
+
+# OS / editor
+.DS_Store
+.vscode/
