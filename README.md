@@ -33,17 +33,28 @@ upload a newer file.
 gaurya-farm-dashboard/
 ├── app.py                 # Flask app: login, upload, cache, API
 ├── parser.py               # Excel → JSON extraction logic
+├── login.html               # sign-in page
+├── index.html               # dashboard shell (fetches /api/data)
 ├── requirements.txt
 ├── .env.example             # copy to .env and fill in real credentials
-├── templates/
-│   ├── login.html
-│   └── index.html           # dashboard shell (fetches /api/data)
 ├── static/
 │   ├── css/style.css
 │   └── js/dashboard.js       # renders KPIs + Chart.js charts
 ├── uploads/                 # raw uploaded workbooks (gitignored)
 └── cache/                   # data.json cache (gitignored)
 ```
+
+`login.html` and `index.html` sit at the repo root next to `app.py` (Flask
+is pointed at `template_folder="."`), rather than in a nested
+`templates/` folder — easier to find when browsing the repo.
+
+> **Note on GitHub's landing page:** GitHub always shows `README.md` on a
+> repo's main page — that's fixed platform behavior and applies to every
+> repo, not something this project controls. The actual login page only
+> renders when the Flask app is *running* (locally or wherever you deploy
+> it) — GitHub itself doesn't execute `app.py`. If you want a public
+> `github.io` page instead, that requires a **static** front page (GitHub
+> Pages can't run Python/Flask) that links out to your hosted app.
 
 ## Run locally
 

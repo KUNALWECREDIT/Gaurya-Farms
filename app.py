@@ -41,7 +41,7 @@ ALLOWED_EXTENSIONS = {"xlsx", "xlsm"}
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 os.makedirs(CACHE_DIR, exist_ok=True)
 
-app = Flask(__name__)
+app = Flask(__name__, template_folder=".", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB upload cap
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-change-this-secret")
 
