@@ -58,6 +58,21 @@ is pointed at `template_folder="."`), rather than in a nested
 
 ## Run locally
 
+**One command:**
+
+```bash
+./run.sh          # macOS / Linux
+run.bat           # Windows
+```
+
+That's it — first run creates a virtual environment, installs
+dependencies, generates a `.env` with a random session secret and the
+default login (`admin` / `gaurya2026`), and starts the server at
+**http://localhost:5000**. Every run after that just starts the server.
+Edit `.env` any time to change the login credentials.
+
+**Manual setup** (if you'd rather control each step):
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate         # Windows: .venv\Scripts\activate
@@ -71,9 +86,7 @@ python3 app.py
 ```
 
 Open **http://localhost:5000**, sign in, and click **Upload workbook** to
-load your `.xlsx` file. Default demo login (only active if you don't set
-env vars) is `admin` / `gaurya2026` — change this before putting the app
-anywhere reachable by others.
+load your `.xlsx` file.
 
 ## Deploying
 
