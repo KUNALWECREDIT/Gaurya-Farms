@@ -282,6 +282,13 @@ button, input {
   font-size: 13.5px;
   margin: 0 0 8px;
 }
+.page-flash p code {
+  font-family: var(--font-mono);
+  background: rgba(207,154,61,0.18);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+}
 
 /* upload panel */
 .upload-panel {
