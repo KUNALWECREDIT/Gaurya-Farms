@@ -31,17 +31,23 @@ upload a newer file.
 
 ```
 gaurya-farm-dashboard/
-├── app.py                 # Flask app: login, upload, cache, API
+├── app.py                 # Flask app: login, upload, cache, API (the live app)
 ├── parser.py               # Excel → JSON extraction logic
-├── login.html               # sign-in page
-├── index.html               # dashboard shell (fetches /api/data)
+├── build_static.py          # regenerates docs/ snapshot from a workbook
+├── login.html               # sign-in page (live app)
+├── index.html               # dashboard shell (live app, fetches /api/data)
 ├── requirements.txt
-├── .env.example             # copy to .env and fill in real credentials
+├── run.sh / run.bat          # one-command local launcher
+├── .env.example              # copy to .env and fill in real credentials
 ├── static/
 │   ├── css/style.css
-│   └── js/dashboard.js       # renders KPIs + Chart.js charts
-├── uploads/                 # raw uploaded workbooks (gitignored)
-└── cache/                   # data.json cache (gitignored)
+│   ├── js/dashboard.js        # live app: fetches /api/data
+│   └── js/dashboard-static.js  # static snapshot: reads window.FARM_DATA
+├── docs/                     # GitHub Pages: static read-only snapshot
+│   ├── index.html               # no login, no upload — relative asset paths
+│   └── static/                  # copy of css + dashboard-static.js + data.js
+├── uploads/                  # raw uploaded workbooks (gitignored)
+└── cache/                    # data.json cache (gitignored)
 ```
 
 `login.html` and `index.html` sit at the repo root next to `app.py` (Flask
@@ -87,6 +93,37 @@ python3 app.py
 
 Open **http://localhost:5000**, sign in, and click **Upload workbook** to
 load your `.xlsx` file.
+
+## GitHub Pages (static, read-only snapshot)
+
+GitHub Pages can only serve static files — it can't run Python, so it
+can't run the actual login/upload/Flask app. `docs/` is a separate,
+self-contained **static snapshot** of the dashboard: real data baked
+in as JSON, same charts and styling, but **no login and no upload**.
+It's there so you have something to link people to without needing a
+server running.
+
+**Set it up once:**
+1. On GitHub: repo → **Settings → Pages → Build and deployment → Source:
+   Deploy from a branch** → branch `main`, folder **`/docs`** → Save.
+2. Your page will be live at `https://<username>.github.io/<repo>/`.
+
+**Update the snapshot with newer data any time:**
+```bash
+python3 build_static.py path/to/workbook.xlsx
+git add docs/
+git commit -m "Update dashboard snapshot"
+git push
+```
+(If you don't pass a path, it uses the newest `.xlsx` already in `uploads/`.)
+
+The snapshot page uses **relative** asset paths (`static/css/style.css`,
+not `/static/css/style.css`), which is required for it to work under
+GitHub's `github.io/<repo>/` subpath — that's what was broken before.
+
+For the real, editable app with login and upload, run it locally
+(`./run.sh` / `run.bat`) or deploy `app.py` to a host that runs Python
+(Render, Railway, PythonAnywhere, etc.) — see below.
 
 ## Deploying
 

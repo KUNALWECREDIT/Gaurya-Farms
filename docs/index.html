@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gaurya Farm &middot; Dashboard (snapshot)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="brand-stamp" aria-hidden="true"><span>GF</span></div>
+      <div>
+        <p class="brand-eyebrow">Digital Dairy Ledger &middot; Snapshot</p>
+        <h1>Gaurya Farm</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="topbar-user">Read-only demo — data baked in, not live</span>
+    </div>
+  </header>
+
+  <div class="page-flash">
+    <p>This is a static snapshot for GitHub Pages — there's no login and no
+    upload here, since GitHub Pages can't run a server. To upload a fresh
+    workbook and get a live, editable dashboard, run the app locally with
+    <code>./run.sh</code> (or <code>run.bat</code> on Windows), or deploy
+    <code>app.py</code> to a host that runs Python (Render, Railway,
+    PythonAnywhere, etc).</p>
+  </div>
+
+  <main id="mainContent" class="dash-main">
+    <div id="dataRoot"></div>
+  </main>
+
+  <footer class="dash-footer">
+    <span id="lastUpdated"></span>
+    <span>Gaurya Farm &middot; internal use only</span>
+  </footer>
+
+  <script src="static/js/data.js"></script>
+  <script src="static/js/dashboard-static.js"></script>
+</body>
+</html>
